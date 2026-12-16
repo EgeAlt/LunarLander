@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -34,6 +35,7 @@ public class CaveGenerator : MonoBehaviour
     [SerializeField] private int seed = 0;             // 0 = new cave every time, other = same cave
 
     private bool[,] rock;   // rock[x, y] == true means that cell is solid
+    private List<Pickup> pickups = new List<Pickup>();   // every pickup in the cave, stored as the BASE type
 
     private void Awake()
     {
@@ -46,6 +48,16 @@ public class CaveGenerator : MonoBehaviour
         Smooth();   // one more pass rounds off the tunnel walls
         BuildLandingSpot(end);
         Draw();
+    }
+
+    // POLYMORPHISM: one loop over the base type, but every pickup runs its OWN Animate():
+    // FuelCan bobs (base version), DrainCrystal pulses, FullTank bobs and spins.
+    private void Update()
+    {
+        foreach (Pickup pickup in pickups)
+        {
+            if (pickup != null) pickup.Animate();  // a destroyed (collected) pickup counts as null
+        }
     }
 
     // True for every cell except the outer frame. The frame is always rock, so you can't fly out.
@@ -129,7 +141,8 @@ public class CaveGenerator : MonoBehaviour
             if (steps % pickupEvery == 0)
             {
                 Pickup prefab = pickupPrefabs[Random.Range(0, pickupPrefabs.Length)];  // random child type
-                Instantiate(prefab, rockTilemap.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0)), Quaternion.identity);
+                Pickup spawned = Instantiate(prefab, rockTilemap.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0)), Quaternion.identity);
+                pickups.Add(spawned);
             }
         }
         return Vector2Int.RoundToInt(position);
