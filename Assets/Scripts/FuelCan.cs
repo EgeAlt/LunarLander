@@ -1,29 +1,9 @@
-using UnityEngine;
-
-// INCREASES the protected value: fly through it to get fuel.
-public class FuelCan : MonoBehaviour
+// CHILD CLASS: INCREASES the protected value. Fly through it to get fuel.
+public class FuelCan : Pickup
 {
-    [SerializeField] private float amount = 30f;
-
-    private Vector3 startPosition;
-
-    private void Start()
+    protected override void Apply(Ship ship)
     {
-        startPosition = transform.position;
-    }
-
-    // Bob up and down so the player notices it.
-    private void Update()
-    {
-        transform.position = startPosition + Vector3.up * Mathf.Sin(Time.time * 3f) * 0.15f;
-    }
-
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        Ship ship = other.GetComponent<Ship>();
-        if (ship == null) return;
-
+        base.Apply(ship);     // keep the parent's behaviour (the log message)
         ship.Fuel += amount;  // the setter's guard stops it from going over MaxFuel
-        Destroy(gameObject);
     }
 }
