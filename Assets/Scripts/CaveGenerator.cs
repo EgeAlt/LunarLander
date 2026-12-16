@@ -5,7 +5,7 @@ using UnityEngine.Tilemaps;
 //   1. FillRandom      - random noise: every cell is rock or air
 //   2. Smooth (x N)    - cellular automaton: noise turns into round cave blobs
 //   3. CarveTunnel     - a "worm" digs a winding tunnel from left to right,
-//                        so start and goal are ALWAYS connected. Places ship and fuel cans.
+//                        so start and goal are ALWAYS connected. Places ship and pickups.
 //   4. BuildLandingSpot- a room at the end with a rock pillar, the landing pad on top
 //   5. Draw            - copy the bool grid into the Tilemaps (rock gets a collider)
 public class CaveGenerator : MonoBehaviour
@@ -23,14 +23,14 @@ public class CaveGenerator : MonoBehaviour
     [Header("Objects to place")]
     [SerializeField] private Transform ship;
     [SerializeField] private Transform landingPad;
-    [SerializeField] private GameObject fuelCanPrefab;
+    [SerializeField] private Pickup[] pickupPrefabs;   // array of the BASE type: holds FuelCan and DrainCrystal
 
     [Header("Cave shape")]
     [SerializeField] private int width = 160;
     [SerializeField] private int height = 70;
     [SerializeField] private int fillPercent = 52;     // how much of the noise is rock
     [SerializeField] private int smoothPasses = 4;
-    [SerializeField] private int fuelCanEvery = 40;    // tunnel steps between two fuel cans
+    [SerializeField] private int pickupEvery = 25;     // tunnel steps between two pickups
     [SerializeField] private int seed = 0;             // 0 = new cave every time, other = same cave
 
     private bool[,] rock;   // rock[x, y] == true means that cell is solid
@@ -126,8 +126,11 @@ public class CaveGenerator : MonoBehaviour
             CarveCircle(cell, Random.Range(3, 6));
 
             steps++;
-            if (steps % fuelCanEvery == 0)
-                Instantiate(fuelCanPrefab, rockTilemap.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0)), Quaternion.identity);
+            if (steps % pickupEvery == 0)
+            {
+                Pickup prefab = pickupPrefabs[Random.Range(0, pickupPrefabs.Length)];  // random child type
+                Instantiate(prefab, rockTilemap.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0)), Quaternion.identity);
+            }
         }
         return Vector2Int.RoundToInt(position);
     }

@@ -1448,12 +1448,14 @@ MonoBehaviour:
   backgroundSprite: {fileID: 21300000, guid: f656faf912bb4da9891a3b57c3edfafc, type: 3}
   ship: {fileID: 924808585}
   landingPad: {fileID: 1343713326}
-  fuelCanPrefab: {fileID: 1969557533375548614, guid: 62ed002341330334582ff363d1b02d53, type: 3}
+  pickupPrefabs:
+  - {fileID: 5289397197757967607, guid: 62ed002341330334582ff363d1b02d53, type: 3}
+  - {fileID: 3481418187343729909, guid: f38e18e5e9c9ef846ab9be18fe134012, type: 3}
   width: 160
   height: 70
   fillPercent: 52
   smoothPasses: 4
-  fuelCanEvery: 40
+  pickupEvery: 25
   seed: 0
 --- !u!156049354 &1406888535
 Grid:
