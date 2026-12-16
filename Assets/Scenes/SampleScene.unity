@@ -1450,7 +1450,10 @@ MonoBehaviour:
   landingPad: {fileID: 1343713326}
   pickupPrefabs:
   - {fileID: 5289397197757967607, guid: 62ed002341330334582ff363d1b02d53, type: 3}
+  - {fileID: 5289397197757967607, guid: 62ed002341330334582ff363d1b02d53, type: 3}
   - {fileID: 3481418187343729909, guid: f38e18e5e9c9ef846ab9be18fe134012, type: 3}
+  - {fileID: 3481418187343729909, guid: f38e18e5e9c9ef846ab9be18fe134012, type: 3}
+  - {fileID: 4490659232255089389, guid: 0d3e44a9571338144a5fa499ce4a18fc, type: 3}
   width: 160
   height: 70
   fillPercent: 52
