@@ -244,4 +244,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df5577934ddf3474ebe0b8c8f0e8e671, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FuelCan
-  amount: 30
+  amount: 10
