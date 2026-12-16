@@ -32,6 +32,7 @@ public class CaveGenerator : MonoBehaviour
     [SerializeField] private int fillPercent = 52;     // how much of the noise is rock
     [SerializeField] private int smoothPasses = 4;
     [SerializeField] private int pickupEvery = 25;     // tunnel steps between two pickups
+    [SerializeField] private float crystalGap = 1.5f;  // distance from the empty middle to each of the 4 crystals
     [SerializeField] private int seed = 0;             // 0 = new cave every time, other = same cave
 
     private bool[,] rock;   // rock[x, y] == true means that cell is solid
@@ -141,11 +142,29 @@ public class CaveGenerator : MonoBehaviour
             if (steps % pickupEvery == 0)
             {
                 Pickup prefab = pickupPrefabs[Random.Range(0, pickupPrefabs.Length)];  // random child type
-                Pickup spawned = Instantiate(prefab, rockTilemap.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0)), Quaternion.identity);
-                pickups.Add(spawned);
+                Vector3 center = rockTilemap.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0));
+
+                if (prefab is DrainCrystal)
+                {
+                    // Crystals come as 4: bottom, left, right, top. The middle stays empty.
+                    SpawnPickup(prefab, center + Vector3.down * crystalGap);
+                    SpawnPickup(prefab, center + Vector3.left * crystalGap);
+                    SpawnPickup(prefab, center + Vector3.right * crystalGap);
+                    SpawnPickup(prefab, center + Vector3.up * crystalGap);
+                }
+                else
+                {
+                    SpawnPickup(prefab, center);
+                }
             }
         }
         return Vector2Int.RoundToInt(position);
+    }
+
+    private void SpawnPickup(Pickup prefab, Vector3 position)
+    {
+        Pickup spawned = Instantiate(prefab, position, Quaternion.identity);
+        pickups.Add(spawned);
     }
 
     // Turns every cell inside a circle into air (uses Pythagoras: dx*dx + dy*dy <= r*r).
