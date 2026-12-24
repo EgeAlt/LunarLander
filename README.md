@@ -2,23 +2,33 @@
 
 A 2D pixel-art lander game made in Unity. You fly a small rocket through a cave that is generated randomly every time, rotating the ship and firing the engine against gravity. Collect fuel cans and rare golden full tanks, avoid the purple crystals that drain your tank, and land softly and upright on the landing pad at the end of the cave.
 
-Controls: W / Up / Space = engine, A D / Left Right = rotate, R = new cave.
+**Controls:** W / Up / Space = engine, A D / Left Right = rotate, R = new cave.
 
-## Roles
+## OOP MAP
 
-- **Main character** = `Ship` (Rigidbody2D lander, keyboard controlled, Inspector values in `[SerializeField]` private fields, start values set in `Start()`)
-- **Protected value** = `Ship.Fuel` (setter guard keeps it between 0 and `MaxFuel`; calculated properties `IsEmpty`, `IsUpright`, `IsTooFast`)
-- **Decreases it** = the engine (thrusting burns `BurnRate * Time.fixedDeltaTime` fuel per physics step) and `DrainCrystal` hazards (-25 fuel each). They spawn as a group of 4 (bottom, left, right, top) with an empty middle
-- **Increases it** = `FuelCan` pickups placed along the cave tunnel (+10 fuel each)
-- **Data class** = `ShipStats(name, thrustPower, rotationSpeed, maxFuel, burnRate)`, created with `new` in `Ship.Start()`
+All files are in `Assets/Scripts`.
 
-## Step 2: inheritance
+| # | Checklist item | File and class | Where / how | Concept |
+|---|---|---|---|---|
+| 1 | All fields private or protected | Every class, for example `Ship.cs` / `Ship` | Inspector values are `[SerializeField] private`. `amount` in `Pickup.cs` is `protected`, so the children can use it. | Encapsulation, access modifiers |
+| 1 | 2 properties with a guard in the setter | `Ship.cs` / `Ship` and `ShipStats.cs` / `ShipStats` | `Ship.Fuel` stays between 0 and `MaxFuel`. `ShipStats.MaxFuel` is never below 1. | Encapsulation, properties |
+| 2 | Normal C# class with a constructor | `ShipStats.cs` / `ShipStats` | `Ship.Start()` creates it: `new ShipStats(shipName, thrustPower, rotationSpeed, maxFuel, burnRate)` | Classes and objects, constructor |
+| 3 | 1 base class and 3 child classes | `Pickup.cs` / `Pickup`; children in `FuelCan.cs`, `DrainCrystal.cs`, `FullTank.cs` | `FuelCan` adds fuel, `DrainCrystal` removes fuel, `FullTank` fills the tank. Shared code is written once in `Pickup`. | Inheritance |
+| 4 | Virtual / override method called through a list | `Pickup.cs` / `Pickup`, `DrainCrystal.cs` / `DrainCrystal`, `CaveGenerator.cs` / `CaveGenerator` | `Animate()` is virtual. `DrainCrystal` overrides it to pulse, the others bob. `CaveGenerator.Update()` calls it on every item of a `List<Pickup>`. | Polymorphism |
+| 5 | Abstract base class with an abstract method | `Pickup.cs` / `Pickup` | `public abstract class Pickup` has `protected abstract void Apply(Ship ship)`. Every child must write its own version. | Abstraction |
+| 5 | 1 interface used in 2 classes | `IInteractable.cs` / `IInteractable`, used by `Pickup` and `LandingPad` | `Ship.InteractWith()` calls `Interact(this)` on anything it touches, without knowing which class it is. | Interface |
+| 6 | At least 6 own classes | 11 classes, listed below | Each class has one job. | Single responsibility |
 
-- **Base class** = `Pickup : MonoBehaviour`, for everything in the cave that affects the ship when touched. It has `protected virtual void Apply(Ship ship)`.
-- **Child classes** = `FuelCan : Pickup` (adds fuel), `DrainCrystal : Pickup` (removes fuel) and `FullTank : Pickup` (fills the tank to the top). Each one overrides `Apply`, calls `base.Apply(ship)` and then changes `ship.Fuel`.
-- **Shared code only in the base class** = bobbing, `OnTriggerEnter2D`, `GetComponent<Ship>()` and `Destroy` are written once, in `Pickup`.
-- **protected** = the `amount` field lives in `Pickup`, and both children use it.
-- **Virtual method called through a list** = `Pickup` also has `public virtual void Animate()`. `CaveGenerator` stores every spawned pickup in a `List<Pickup>` and calls `pickup.Animate()` on each one in `Update()`. `FuelCan` and `FullTank` use the base version (bobbing), and `DrainCrystal` overrides it to pulse.
-- `CaveGenerator` keeps a `Pickup[]` array of prefabs and spawns a random one along the tunnel. FuelCan and DrainCrystal are listed twice, so FullTank is the rare one.
+## Classes
 
-Extra: `CaveGenerator` builds the cave with cellular automata + a random-walk tunnel, `LandingPad` checks for a safe landing, `ShipHud` draws fuel and speed, `CameraFollow` follows the ship, `PadArrow` points to the landing pad.
+- `Ship`: player controls, fuel, crashing and landing
+- `ShipStats`: the numbers that describe a ship
+- `Pickup` (abstract): shared code of all pickups
+- `FuelCan`, `DrainCrystal`, `FullTank`: what each pickup does to the ship
+- `LandingPad`: checks for a safe landing
+- `CaveGenerator`: builds the random cave, then spawns and animates the pickups
+- `ShipHud`: draws fuel, speed and messages
+- `CameraFollow`: follows the ship
+- `PadArrow`: points to the landing pad
+
+Plus the interface `IInteractable`: things the ship can touch.
