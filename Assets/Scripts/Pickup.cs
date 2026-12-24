@@ -1,9 +1,10 @@
 using UnityEngine;
 
-// BASE CLASS for everything in the cave that does something to the ship when touched.
+// ABSTRACT BASE CLASS for everything in the cave that does something to the ship when touched.
+// abstract: a plain "Pickup" can't exist in the game, only its children (FuelCan, DrainCrystal, FullTank).
 // The shared code (touch detection, destroy) is written ONCE, here.
-// Child classes override Apply() to say WHAT happens, and may override Animate() to move differently.
-public class Pickup : MonoBehaviour
+// Child classes MUST override Apply() to say WHAT happens, and MAY override Animate() to move differently.
+public abstract class Pickup : MonoBehaviour
 {
     [SerializeField] protected float amount = 30f;  // protected: child classes can use it
 
@@ -26,13 +27,11 @@ public class Pickup : MonoBehaviour
         Ship ship = other.GetComponent<Ship>();
         if (ship == null) return;
 
+        Debug.Log(ship.Stats.Name + " touched " + name);
         Apply(ship);  // runs the CHILD's version (FuelCan, DrainCrystal, FullTank)
         Destroy(gameObject);
     }
 
-    // virtual: child classes may replace this with their own version (override).
-    protected virtual void Apply(Ship ship)
-    {
-        Debug.Log(ship.Stats.Name + " touched " + name);
-    }
+    // abstract: no body here. Every child class has to write its own version (override).
+    protected abstract void Apply(Ship ship);
 }

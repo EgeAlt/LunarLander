@@ -3,7 +3,6 @@ public class FullTank : Pickup
 {
     protected override void Apply(Ship ship)
     {
-        base.Apply(ship);                 // keep the parent's behaviour (the log message)
-        ship.Fuel = ship.Stats.MaxFuel;   // fill to the top
+        ship.Fuel = ship.Stats.MaxFuel;  // fill to the top
     }
 }
