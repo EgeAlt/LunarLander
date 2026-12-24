@@ -2,9 +2,9 @@ using UnityEngine;
 
 // ABSTRACT BASE CLASS for everything in the cave that does something to the ship when touched.
 // abstract: a plain "Pickup" can't exist in the game, only its children (FuelCan, DrainCrystal, FullTank).
-// The shared code (touch detection, destroy) is written ONCE, here.
+// The shared code (log, destroy, bobbing) is written ONCE, here.
 // Child classes MUST override Apply() to say WHAT happens, and MAY override Animate() to move differently.
-public abstract class Pickup : MonoBehaviour
+public abstract class Pickup : MonoBehaviour, IInteractable
 {
     [SerializeField] protected float amount = 30f;  // protected: child classes can use it
 
@@ -22,11 +22,9 @@ public abstract class Pickup : MonoBehaviour
         transform.position = startPosition + Vector3.up * Mathf.Sin(Time.time * 3f) * 0.15f;
     }
 
-    private void OnTriggerEnter2D(Collider2D other)
+    // Called by Ship when it flies into this pickup.
+    public void Interact(Ship ship)
     {
-        Ship ship = other.GetComponent<Ship>();
-        if (ship == null) return;
-
         Debug.Log(ship.Stats.Name + " touched " + name);
         Apply(ship);  // runs the CHILD's version (FuelCan, DrainCrystal, FullTank)
         Destroy(gameObject);

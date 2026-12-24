@@ -91,6 +91,25 @@ public class Ship : MonoBehaviour
         if (collision.relativeVelocity.magnitude > crashSpeed) Crash();
     }
 
+    // Flying INTO something (pickups are triggers).
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        InteractWith(other.gameObject);
+    }
+
+    // RESTING on something (the landing pad is solid).
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        InteractWith(collision.gameObject);
+    }
+
+    // The ship doesn't know if it touched a Pickup or the LandingPad. It only needs the interface.
+    private void InteractWith(GameObject other)
+    {
+        IInteractable thing = other.GetComponent<IInteractable>();
+        if (thing != null) thing.Interact(this);  // rock walls have no IInteractable
+    }
+
     // Called by LandingPad when the ship rests on it, upright.
     public void Land()
     {

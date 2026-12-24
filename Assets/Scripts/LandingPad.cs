@@ -1,12 +1,12 @@
 using UnityEngine;
 
 // The goal. The ship wins when it rests on the pad (almost stopped) and is upright.
-public class LandingPad : MonoBehaviour
+public class LandingPad : MonoBehaviour, IInteractable
 {
-    private void OnCollisionStay2D(Collision2D collision)
+    // Called by Ship every physics step while it touches the pad.
+    public void Interact(Ship ship)
     {
-        Ship ship = collision.gameObject.GetComponent<Ship>();
-        if (ship != null && ship.IsUpright && ship.Velocity.magnitude < 0.1f)
+        if (ship.IsUpright && ship.Velocity.magnitude < 0.1f)
             ship.Land();
     }
 }
